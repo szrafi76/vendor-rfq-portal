@@ -175,6 +175,7 @@ function formatDueFromIso(iso) {
 const RFQ_DETAIL_LIBRARY = {
 	'RFQ-1042': {
 		biddingType: 'open',
+		allowPartialAward: true,
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example', 'arif@rupsha.example'],
 		plant: 'Chattogram Food Plant (P200)',
 		category: 'Oils and fats',
@@ -184,24 +185,22 @@ const RFQ_DETAIL_LIBRARY = {
 		enableMonthlyTrend: true,
 		enableCostSheet: true,
 		excelTemplateEnabled: true,
-		excelTemplateName: 'RFQ-1042_PalmOlein_Protected_BidSheet.xlsx',
+		excelTemplateName: 'RFQ-1042_EdibleOils_Protected_BidSheet.xlsx',
 		excelTemplatePassword: 'AVL-1042-PO',
 		materialTrendName: 'Palm Olein RBD (BDT / L)',
 		currencyDefault: 'BDT',
-		competitorBids: [
-			{ id: 'cb-1042-1', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 166.5, grandTotal: 5860000, updatedAt: '27 Dec 2026, 1:42 PM' },
-			{ id: 'cb-1042-2', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 171.8, grandTotal: 6045000, updatedAt: '27 Dec 2026, 11:18 AM' },
-			{ id: 'cb-1042-3', vendorEmail: 'bids@padmaoil.example', label: 'Supplier D', unitPrice: 176.0, grandTotal: 6190000, updatedAt: '26 Dec 2026, 4:50 PM' }
-		],
+		competitorBids: [],
 		buyer: { name: 'Rafi Zaman', role: 'Procurement Buyer (RM)', email: 'rafi.zaman@akijfood.com' },
 		description:
-			'Supply of refined, bleached, and deodorized (RBD) Palm Olein meeting food-grade specifications for continuous biscuit and confectionery production lines. Initial sealed quotes must be submitted before the live reverse auction window.',
+			'Multi-product reverse auction for food-grade edible oils (RBD Palm Olein, Refined Soybean Oil, and Palm Kernel Olein) for Chattogram Food Plant (P200). Vendors may bid on one or more product lines.',
 		techSpecs: [
-			{ id: 'ts-1', name: 'Free Fatty Acid (as palmitic)', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '≤ 0.10', visibleToVendor: true },
-			{ id: 'ts-2', name: 'Peroxide Value at Unloading', unit: 'meq/kg', inputType: 'number', weightage: 25, expectedValue: '≤ 2.0', visibleToVendor: true },
-			{ id: 'ts-3', name: 'Moisture & Volatile Matter', unit: '%', inputType: 'percent', weightage: 20, expectedValue: '≤ 0.05', visibleToVendor: false },
-			{ id: 'ts-4', name: 'Halal & Batch COA Available', unit: 'Compliance', inputType: 'yesno', weightage: 15, expectedValue: 'Yes', visibleToVendor: true },
-			{ id: 'ts-5', name: 'Packaging Type / Drum Liner Note', unit: 'Text', inputType: 'text', weightage: 10, expectedValue: '190 kg epoxy lined drum', visibleToVendor: false }
+			{ id: 'ts-1', itemId: 1, name: 'Free Fatty Acid (as palmitic)', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '≤ 0.10', visibleToVendor: true },
+			{ id: 'ts-2', itemId: 1, name: 'Peroxide Value at Unloading', unit: 'meq/kg', inputType: 'number', weightage: 25, expectedValue: '≤ 2.0', visibleToVendor: true },
+			{ id: 'ts-3', itemId: 2, name: 'Moisture & Volatile Matter', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '≤ 0.05', visibleToVendor: true },
+			{ id: 'ts-4', itemId: 2, name: 'Refractive Index @ 40°C', unit: 'RI', inputType: 'number', weightage: 20, expectedValue: '1.466–1.470', visibleToVendor: false },
+			{ id: 'ts-5', itemId: 3, name: 'Slip Melting Point', unit: '°C', inputType: 'number', weightage: 30, expectedValue: '22–26', visibleToVendor: true },
+			{ id: 'ts-6', name: 'Halal & Batch COA Available', unit: 'Compliance', inputType: 'yesno', weightage: 15, expectedValue: 'Yes', visibleToVendor: true },
+			{ id: 'ts-7', name: 'Packaging Type / Drum Liner Note', unit: 'Text', inputType: 'text', weightage: 10, expectedValue: '190 kg epoxy lined drum', visibleToVendor: false }
 		],
 		commercialHeads: [
 			{ id: 'ch-1', name: 'Payment Credit Period (Days)', type: 'number', defaultVal: '30', note: 'Net days from GRN' },
@@ -209,23 +208,69 @@ const RFQ_DETAIL_LIBRARY = {
 			{ id: 'ch-3', name: 'Shelf Life Guarantee on Arrival', type: 'text', defaultVal: 'Min. 80% remaining', note: 'Mandatory policy' }
 		],
 		items: [
-			{ id: 1, code: '100403', name: 'Palm olein, RBD (Food Grade)', qty: 30000, unit: 'L', defaultUnitPrice: 175.0, needBy: '10 Jan 2027' }
+			{
+				id: 1,
+				code: '100403',
+				name: 'Palm olein, RBD (Food Grade)',
+				qty: 30000,
+				unit: 'L',
+				defaultUnitPrice: 175.0,
+				needBy: '10 Jan 2027',
+				trendName: 'Palm Olein RBD (BDT / L)',
+				competitorBids: [
+					{ id: 'cb-1042-1-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 164.5, lineTotal: 5762516, updatedAt: '27 Dec 2026, 1:42 PM' },
+					{ id: 'cb-1042-1-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 172.0, lineTotal: 6025160, updatedAt: '27 Dec 2026, 11:18 AM' },
+					{ id: 'cb-1042-1-d', vendorEmail: 'bids@padmaoil.example', label: 'Supplier D', unitPrice: 176.0, lineTotal: 6165280, updatedAt: '26 Dec 2026, 4:50 PM' }
+				]
+			},
+			{
+				id: 2,
+				code: '100419',
+				name: 'Refined soybean oil (Bulk)',
+				qty: 15000,
+				unit: 'L',
+				defaultUnitPrice: 162.0,
+				needBy: '12 Jan 2027',
+				trendName: 'Refined Soybean Oil (BDT / L)',
+				competitorBids: [
+					{ id: 'cb-1042-2-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 161.0, lineTotal: 2849700, updatedAt: '27 Dec 2026, 1:10 PM' },
+					{ id: 'cb-1042-2-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 164.5, lineTotal: 2911650, updatedAt: '27 Dec 2026, 10:05 AM' }
+				]
+			},
+			{
+				id: 3,
+				code: '100427',
+				name: 'Palm kernel olein (RBD)',
+				qty: 8000,
+				unit: 'KG',
+				defaultUnitPrice: 214.0,
+				needBy: '15 Jan 2027',
+				trendName: 'Palm Kernel Olein (BDT / KG)',
+				competitorBids: [
+					{ id: 'cb-1042-3-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 205.0, lineTotal: 1935200, updatedAt: '27 Dec 2026, 2:01 PM' },
+					{ id: 'cb-1042-3-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 209.5, lineTotal: 1977680, updatedAt: '27 Dec 2026, 12:14 PM' }
+				]
+			}
 		],
 		costSheetHeads: [
-			{ id: 'cs-1', label: 'Base refined palm olein', mode: 'number', expectedValue: '150.00', expectedVisibleToVendor: true, defaultVal: 152.5 },
-			{ id: 'cs-2', label: 'Refining & filtration overhead', mode: 'number', expectedValue: '8.00', expectedVisibleToVendor: true, defaultVal: 8.5 },
-			{ id: 'cs-3', label: 'Bulk / drum packaging', mode: 'number', expectedValue: '7.50', expectedVisibleToVendor: false, defaultVal: 7.5 },
-			{ id: 'cs-4', label: 'Freight & unloading', mode: 'number', expectedValue: '5.00', expectedVisibleToVendor: false, defaultVal: 5.0 },
-			{ id: 'cs-5', label: 'Quality lab & COA', mode: 'percent', expectedValue: '1.0%', expectedVisibleToVendor: true, defaultVal: 1.5 }
+			{ id: 'cs-1', itemId: 1, label: 'Base refined palm olein', mode: 'number', expectedValue: '150.00', expectedVisibleToVendor: true, defaultVal: 148.0 },
+			{ id: 'cs-2', itemId: 1, label: 'Refining & filtration overhead', mode: 'number', expectedValue: '8.00', expectedVisibleToVendor: true, defaultVal: 8.5 },
+			{ id: 'cs-3', itemId: 1, label: 'Bulk / drum packaging', mode: 'number', expectedValue: '7.50', expectedVisibleToVendor: false, defaultVal: 7.5 },
+			{ id: 'cs-4', itemId: 1, label: 'Freight & unloading', mode: 'number', expectedValue: '5.00', expectedVisibleToVendor: false, defaultVal: 4.5 },
+			{ id: 'cs-5', itemId: 2, label: 'Crude soybean oil base', mode: 'number', expectedValue: '142.00', expectedVisibleToVendor: true, defaultVal: 141.0 },
+			{ id: 'cs-6', itemId: 2, label: 'Degumming & neutralization', mode: 'number', expectedValue: '9.00', expectedVisibleToVendor: true, defaultVal: 8.5 },
+			{ id: 'cs-7', itemId: 2, label: 'Bulk tanker freight', mode: 'number', expectedValue: '7.00', expectedVisibleToVendor: false, defaultVal: 7.0 },
+			{ id: 'cs-8', itemId: 3, label: 'Kernel oil ex-refinery', mode: 'number', expectedValue: '188.00', expectedVisibleToVendor: true, defaultVal: 191.0 },
+			{ id: 'cs-9', itemId: 3, label: 'Drum packing & COA', mode: 'number', expectedValue: '16.00', expectedVisibleToVendor: false, defaultVal: 16.0 }
 		],
 		documents: [
 			{ id: 'doc-1042-1', name: 'RFQ-1042_Technical_Drawing_TankBay.pdf', type: 'PDF', size: '428 KB' },
 			{ id: 'doc-1042-2', name: 'RFQ-1042_Commercial_Terms_DDP.pdf', type: 'PDF', size: '215 KB' }
 		],
 		buyerTerms: [
+			'Partial line-item awards permitted; each edible oil product line is ranked independently.',
 			'Quoted prices remain firm for 30 days validity from bid closing timestamp.',
-			'Supplier bears transit insurance and unloading charges up to Chattogram Plant (P200).',
-			'Rejected lots due to FFA/Peroxide non-compliance must be replaced within 72 hours.'
+			'Supplier bears transit insurance and unloading charges up to Chattogram Plant (P200).'
 		],
 		additionalInfoDefaults: {
 			...DEFAULT_ADDITIONAL_INFO,
@@ -283,6 +328,7 @@ const RFQ_DETAIL_LIBRARY = {
 	},
 	'RFQ-1040': {
 		biddingType: 'close',
+		allowPartialAward: true,
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example'],
 		plant: 'Gazipur Refinery Plant (P100)',
 		category: 'Sweeteners & Gases',
@@ -300,10 +346,10 @@ const RFQ_DETAIL_LIBRARY = {
 		description:
 			'Combined raw material sourcing event covering refined ICUMSA 45 white sugar and beverage-grade liquid Carbon Dioxide (CO2) for carbonated beverage bottling lines at Gazipur Refinery Plant.',
 		techSpecs: [
-			{ id: 'ts-1', name: 'Sugar Color (ICUMSA)', unit: 'IU', inputType: 'number', weightage: 30, expectedValue: '≤ 45', visibleToVendor: true },
-			{ id: 'ts-2', name: 'Sugar Moisture Content', unit: '%', inputType: 'percent', weightage: 20, expectedValue: '≤ 0.04', visibleToVendor: true },
-			{ id: 'ts-3', name: 'CO2 Purity (v/v)', unit: '%', inputType: 'percent', weightage: 25, expectedValue: '≥ 99.95', visibleToVendor: false },
-			{ id: 'ts-4', name: 'ISBT Beverage-Grade Certification', unit: 'Compliance', inputType: 'yesno', weightage: 15, expectedValue: 'Yes', visibleToVendor: true },
+			{ id: 'ts-1', itemId: 1, name: 'Sugar Color (ICUMSA)', unit: 'IU', inputType: 'number', weightage: 30, expectedValue: '≤ 45', visibleToVendor: true },
+			{ id: 'ts-2', itemId: 1, name: 'Sugar Moisture Content', unit: '%', inputType: 'percent', weightage: 20, expectedValue: '≤ 0.04', visibleToVendor: true },
+			{ id: 'ts-3', itemId: 2, name: 'CO2 Purity (v/v)', unit: '%', inputType: 'percent', weightage: 25, expectedValue: '≥ 99.95', visibleToVendor: false },
+			{ id: 'ts-4', itemId: 2, name: 'ISBT Beverage-Grade Certification', unit: 'Compliance', inputType: 'yesno', weightage: 15, expectedValue: 'Yes', visibleToVendor: true },
 			{ id: 'ts-5', name: 'Country of Origin / Refinery Name', unit: 'Text', inputType: 'text', weightage: 10, expectedValue: 'Local / Approved Mill', visibleToVendor: false }
 		],
 		commercialHeads: [
@@ -311,14 +357,16 @@ const RFQ_DETAIL_LIBRARY = {
 			{ id: 'ch-2', name: 'Partial Line Award Acceptance', type: 'text', defaultVal: 'Yes', note: 'Line-by-line award allowed' }
 		],
 		items: [
-			{ id: 1, code: '100231', name: 'Refined sugar, ICUMSA 45', qty: 24000, unit: 'KG', defaultUnitPrice: 126.0, needBy: '12 Jan 2027' },
-			{ id: 2, code: '100503', name: 'Food-grade CO2 (Liquid Bulk)', qty: 60000, unit: 'KG', defaultUnitPrice: 21.5, needBy: '12 Jan 2027' }
+			{ id: 1, code: '100231', name: 'Refined sugar, ICUMSA 45', qty: 24000, unit: 'KG', defaultUnitPrice: 126.0, needBy: '12 Jan 2027', trendName: 'Refined Sugar ICUMSA 45 (BDT / KG)' },
+			{ id: 2, code: '100503', name: 'Food-grade CO2 (Liquid Bulk)', qty: 60000, unit: 'KG', defaultUnitPrice: 21.5, needBy: '12 Jan 2027', trendName: 'Food-grade Liquid CO2 (BDT / KG)' }
 		],
 		costSheetHeads: [
-			{ id: 'cs-1', label: 'Ex-mill refined sugar', mode: 'number', expectedValue: '114.00', expectedVisibleToVendor: true, defaultVal: 114.5 },
-			{ id: 'cs-2', label: '50kg food-grade bagging', mode: 'number', expectedValue: '4.50', expectedVisibleToVendor: true, defaultVal: 4.5 },
-			{ id: 'cs-3', label: 'Transport & unloading', mode: 'number', expectedValue: '5.50', expectedVisibleToVendor: false, defaultVal: 5.5 },
-			{ id: 'cs-4', label: 'COA & quality inspection', mode: 'number', expectedValue: '1.50', expectedVisibleToVendor: false, defaultVal: 1.5 }
+			{ id: 'cs-1', itemId: 1, label: 'Ex-mill refined sugar', mode: 'number', expectedValue: '114.00', expectedVisibleToVendor: true, defaultVal: 114.5 },
+			{ id: 'cs-2', itemId: 1, label: '50kg food-grade bagging', mode: 'number', expectedValue: '4.50', expectedVisibleToVendor: true, defaultVal: 4.5 },
+			{ id: 'cs-3', itemId: 1, label: 'Transport & unloading', mode: 'number', expectedValue: '5.50', expectedVisibleToVendor: false, defaultVal: 5.5 },
+			{ id: 'cs-4', itemId: 2, label: 'Liquid CO2 ex-plant', mode: 'number', expectedValue: '15.00', expectedVisibleToVendor: true, defaultVal: 15.5 },
+			{ id: 'cs-5', itemId: 2, label: 'Cryo tanker freight & filling', mode: 'number', expectedValue: '5.00', expectedVisibleToVendor: false, defaultVal: 5.0 },
+			{ id: 'cs-6', itemId: 2, label: 'ISBT lab purity test', mode: 'number', expectedValue: '1.00', expectedVisibleToVendor: true, defaultVal: 1.0 }
 		],
 		documents: [
 			{ id: 'doc-1040-1', name: 'RFQ-1040_Sugar_ICUMSA45_SpecSheet.pdf', type: 'PDF', size: '286 KB' },
@@ -365,16 +413,14 @@ const RFQ_DETAIL_LIBRARY = {
 	},
 	'RFQ-1037': {
 		biddingType: 'open',
+		allowPartialAward: true,
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example'],
 		plant: 'Gazipur Refinery Plant (P100)',
 		category: 'Bulk Commodities',
 		floatedDate: '22 Nov 2026, 9:00 AM',
 		dueAtIso: '2026-12-01T15:00:00.000Z',
 		method: 'Open Bidding (Reverse Auction)',
-		competitorBids: [
-			{ id: 'cb-1037-1', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 125.43, grandTotal: 11264000, updatedAt: '1 Dec 2026, 2:40 PM' },
-			{ id: 'cb-1037-2', vendorEmail: 'bids@easternsugar.example', label: 'Supplier C', unitPrice: 129.1, grandTotal: 11490000, updatedAt: '1 Dec 2026, 1:15 PM' }
-		],
+		competitorBids: [],
 		enableMonthlyTrend: false,
 		enableCostSheet: true,
 		excelTemplateEnabled: false,
@@ -388,9 +434,44 @@ const RFQ_DETAIL_LIBRARY = {
 		techSpecs: [{ id: 'ts-1', name: 'Food-Grade Batch COA', unit: 'Compliance', inputType: 'yesno', weightage: 100, expectedValue: 'Yes', visibleToVendor: true }],
 		commercialHeads: [{ id: 'ch-1', name: 'Credit Period (Days)', type: 'number', defaultVal: '30', note: '' }],
 		items: [
-			{ id: 1, code: '100231', name: 'Refined sugar, ICUMSA 45', qty: 25000, unit: 'KG', defaultUnitPrice: 128.68, needBy: '20 Dec 2026' },
-			{ id: 2, code: '100402', name: 'Palm olein, RBD', qty: 45000, unit: 'L', defaultUnitPrice: 166.6, needBy: '20 Dec 2026' },
-			{ id: 3, code: '100517', name: 'Natural vanilla flavour', qty: 200, unit: 'KG', defaultUnitPrice: 2327.07, needBy: '20 Dec 2026' }
+			{
+				id: 1,
+				code: '100231',
+				name: 'Refined sugar, ICUMSA 45',
+				qty: 25000,
+				unit: 'KG',
+				defaultUnitPrice: 128.68,
+				needBy: '20 Dec 2026',
+				competitorBids: [
+					{ id: 'cb-1037-1-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 125.43, lineTotal: 3135750, updatedAt: '1 Dec 2026, 2:40 PM' },
+					{ id: 'cb-1037-1-c', vendorEmail: 'bids@easternsugar.example', label: 'Supplier C', unitPrice: 129.1, lineTotal: 3227500, updatedAt: '1 Dec 2026, 1:15 PM' }
+				]
+			},
+			{
+				id: 2,
+				code: '100402',
+				name: 'Palm olein, RBD',
+				qty: 45000,
+				unit: 'L',
+				defaultUnitPrice: 166.6,
+				needBy: '20 Dec 2026',
+				competitorBids: [
+					{ id: 'cb-1037-2-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 164.2, lineTotal: 7389000, updatedAt: '1 Dec 2026, 2:40 PM' },
+					{ id: 'cb-1037-2-c', vendorEmail: 'bids@easternsugar.example', label: 'Supplier C', unitPrice: 168.0, lineTotal: 7560000, updatedAt: '1 Dec 2026, 1:15 PM' }
+				]
+			},
+			{
+				id: 3,
+				code: '100517',
+				name: 'Natural vanilla flavour',
+				qty: 200,
+				unit: 'KG',
+				defaultUnitPrice: 2327.07,
+				needBy: '20 Dec 2026',
+				competitorBids: [
+					{ id: 'cb-1037-3-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 2410.0, lineTotal: 482000, updatedAt: '1 Dec 2026, 2:40 PM' }
+				]
+			}
 		],
 		costSheetHeads: [],
 		documents: [{ id: 'doc-1037-1', name: 'RFQ-1037_Tender_Package.pdf', type: 'PDF', size: '612 KB' }],
@@ -561,22 +642,27 @@ export function buildSeedSubmissionsByEmail() {
 				submittedAt: '12 Dec 2026, 2:18 PM',
 				updatedAt: '14 Dec 2026, 4:05 PM',
 				currency: 'BDT',
-				subtotal: 5085000,
+				subtotal: 9170000,
 				totalDisc: 50850,
-				totalVat: 755122.5,
-				totalAit: 151024.5,
-				grandTotal: 5940297,
+				totalVat: 1367872.5,
+				totalAit: 273574.5,
+				grandTotal: 10760597,
 				termsAccepted: true,
-				notes: 'Ready for reverse auction. Fresh refined batch with Halal & COA.',
-				techValues: { 'ts-1': '0.08', 'ts-2': '1.6', 'ts-3': '0.04', 'ts-4': 'Yes', 'ts-5': '190 kg lined epoxy food-grade drums' },
-				extraTechLines: [{ id: 'et-1', name: 'Color (Lovibond 5¼")', value: '2.6 R' }],
+				notes: 'Ready for reverse auction. Fresh refined batch with Halal & COA across all 3 edible oil lines.',
+				techValues: { 'ts-1': '0.08', 'ts-2': '1.6', 'ts-3': '0.04', 'ts-4': '1.468', 'ts-5': '24', 'ts-6': 'Yes', 'ts-7': '190 kg lined epoxy food-grade drums' },
+				extraTechLines: [{ id: 'et-1', itemId: 1, name: 'Color (Lovibond 5¼")', value: '2.6 R' }],
 				commercialValues: { 'ch-1': '30', 'ch-2': '45', 'ch-3': '85% remaining' },
 				extraCommLines: [],
 				materialTrend: { m1: 168.0, m2: 171.5, m3: 169.5 },
+				materialTrends: {
+					1: { m1: 168.0, m2: 171.5, m3: 169.5 },
+					2: { m1: 158.0, m2: 160.5, m3: 159.0 },
+					3: { m1: 205.0, m2: 209.0, m3: 207.5 }
+				},
 				ingredientTrends: [
-					{ id: 'ing-1', name: 'Crude Palm Oil (CPO)', m1: 138.0, m2: 141.0, m3: 139.5 }
+					{ id: 'ing-1', itemId: 1, name: 'Crude Palm Oil (CPO)', m1: 138.0, m2: 141.0, m3: 139.5 }
 				],
-				costSheetValues: { 'cs-1': 148.0, 'cs-2': 8.5, 'cs-3': 7.0, 'cs-4': 4.5, 'cs-5': 1.5 },
+				costSheetValues: { 'cs-1': 148.0, 'cs-2': 8.5, 'cs-3': 7.5, 'cs-4': 4.5, 'cs-5': 141.0, 'cs-6': 8.5, 'cs-7': 7.0, 'cs-8': 191.0, 'cs-9': 16.0 },
 				additionalInfo: {
 					preferredLanguage: 'English',
 					deliveryTerm: 'DDP Chattogram Plant (P200)',
@@ -586,12 +672,16 @@ export function buildSeedSubmissionsByEmail() {
 					pointOfDelivery: 'Chattogram Food Plant (P200) — Gate 2'
 				},
 				files: [
-					{ id: 'f-1042-1', name: 'DeltaAgro_PalmOlein_COA_Dec2026.pdf', size: '384 KB', uploadedAt: '14 Dec 2026, 4:02 PM', type: 'PDF' }
+					{ id: 'f-1042-1', name: 'DeltaAgro_EdibleOils_COA_Dec2026.pdf', size: '384 KB', uploadedAt: '14 Dec 2026, 4:02 PM', type: 'PDF' }
 				],
-				items: [{ id: 1, name: 'Palm olein, RBD (Food Grade)', qty: 30000, unit: 'L', unitPrice: 169.5, disc: 1, vat: 15, ait: 3, currency: 'BDT' }],
+				items: [
+					{ id: 1, code: '100403', name: 'Palm olein, RBD (Food Grade)', qty: 30000, unit: 'L', participating: true, unitPrice: 169.5, disc: 1, vat: 15, ait: 3, currency: 'BDT', lineTotal: 5940297 },
+					{ id: 2, code: '100419', name: 'Refined soybean oil (Bulk)', qty: 15000, unit: 'L', participating: true, unitPrice: 159.0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 2814300 },
+					{ id: 3, code: '100427', name: 'Palm kernel olein (RBD)', qty: 8000, unit: 'KG', participating: true, unitPrice: 212.5, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 2006000 }
+				],
 				revisionHistory: [
-					{ rev: 1, at: '12 Dec 2026, 2:18 PM', grandTotal: 6010500, note: 'Initial sealed submission' },
-					{ rev: 2, at: '14 Dec 2026, 4:05 PM', grandTotal: 5940297, note: 'Revised unit price to BDT 169.50/L' }
+					{ rev: 1, at: '12 Dec 2026, 2:18 PM', grandTotal: 10912000, note: 'Initial 3-line submission' },
+					{ rev: 2, at: '14 Dec 2026, 4:05 PM', grandTotal: 10760597, note: 'Revised Line 1 & Line 2 unit rates' }
 				]
 			},
 			{
@@ -652,9 +742,9 @@ export function buildSeedSubmissionsByEmail() {
 				additionalInfo: { ...DEFAULT_ADDITIONAL_INFO },
 				files: [{ id: 'f-1037-1', name: 'DeltaAgro_RFQ1037_Offer_V2.pdf', size: '445 KB', uploadedAt: '30 Nov 2026, 10:08 AM', type: 'PDF' }],
 				items: [
-					{ id: 1, name: 'Refined sugar, ICUMSA 45', qty: 25000, unit: 'KG', unitPrice: 128.68, disc: 0, vat: 0, ait: 0, currency: 'BDT' },
-					{ id: 2, name: 'Palm olein, RBD', qty: 45000, unit: 'L', unitPrice: 166.6, disc: 0, vat: 0, ait: 0, currency: 'BDT' },
-					{ id: 3, name: 'Natural vanilla flavour', qty: 200, unit: 'KG', unitPrice: 2327.07, disc: 0, vat: 0, ait: 0, currency: 'BDT' }
+					{ id: 1, code: '100231', name: 'Refined sugar, ICUMSA 45', qty: 25000, unit: 'KG', participating: true, unitPrice: 128.68, disc: 0, vat: 0, ait: 0, currency: 'BDT', lineTotal: 3217000, lineAwardStatus: 'Partial (30%)' },
+					{ id: 2, code: '100402', name: 'Palm olein, RBD', qty: 45000, unit: 'L', participating: true, unitPrice: 166.6, disc: 0, vat: 0, ait: 0, currency: 'BDT', lineTotal: 7497000, lineAwardStatus: 'Not Selected' },
+					{ id: 3, code: '100517', name: 'Natural vanilla flavour', qty: 200, unit: 'KG', participating: true, unitPrice: 2327.07, disc: 0, vat: 0, ait: 0, currency: 'BDT', lineTotal: 465414, lineAwardStatus: 'Awarded (100%)' }
 				],
 				revisionHistory: [
 					{ rev: 1, at: '29 Nov 2026, 1:12 PM', grandTotal: 11284000, note: 'Initial offer' },

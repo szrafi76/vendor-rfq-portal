@@ -1,14 +1,17 @@
 <script>
 	import { goto } from '$app/navigation';
 	import {
+		computeLineTotals,
 		getActiveVendor,
+		getMyOpenBiddingLineRank,
 		getMyOpenBiddingRank,
+		getOpenBiddingLeadingSummary,
 		getRfqByCode,
 		getSubmissionsByType,
 		openModal,
 		showToast
 	} from '$lib/stores/vendor.svelte.js';
-	import { downloadTextFile, exportCsv, fmtBdtCompact, fmtMoney } from '$lib/utils/format.js';
+	import { downloadTextFile, exportCsv, fmtBdtCompact, fmtInt, fmtMoney } from '$lib/utils/format.js';
 
 	let { type = 'open' } = $props(); // 'open' | 'close'
 
@@ -37,12 +40,29 @@
 	}
 
 	function viewLastQuote(s) {
+		const rfq = isOpen ? getRfqByCode(s.rfqCode) : null;
 		const linesHtml = (s.items || [])
-			.map((i) => `<div class="kv-row"><span class="kv-key">${i.name} (${i.qty} ${i.unit})</span><span class="kv-val">${i.currency || 'BDT'} ${fmtMoney(i.unitPrice)}</span></div>`)
+			.map((i, idx) => {
+				const skipped = i.participating === false;
+				const calc = computeLineTotals(i);
+				const rk = isOpen && rfq ? getMyOpenBiddingLineRank(rfq, i.id) : null;
+				const rkTag = rk ? `<span class="rank-pill ${rk === 1 ? 'r1' : rk === 2 ? 'r2' : ''}" style="margin-left:5px">#${rk}</span>` : '';
+				const awardTag = i.lineAwardStatus
+					? `<div style="font-size:10.5px;color:${i.lineAwardStatus.includes('Awarded') ? '#15803D' : i.lineAwardStatus.includes('Partial') ? '#B45309' : '#627570'};font-weight:700">${i.lineAwardStatus}</div>`
+					: '';
+				return `<div class="kv-row" style="align-items:flex-start">
+					<span class="kv-key">
+						<strong style="color:#101E1B">${idx + 1}. ${i.name}</strong>${rkTag}
+						<div style="font-size:11px;color:#627570">${fmtInt(i.qty)} ${i.unit}${skipped ? ' · No Bid' : ` · ${i.currency || 'BDT'} ${fmtMoney(i.unitPrice)} / ${i.unit}`}</div>
+						${awardTag}
+					</span>
+					<span class="kv-val tabular">${skipped ? 'No Bid' : `${i.currency || 'BDT'} ${fmtMoney(calc.lineTotal || i.lineTotal || i.unitPrice * i.qty)}`}</span>
+				</div>`;
+			})
 			.join('');
 		openModal({
 			title: `${s.id} — ${s.rfqCode} (Rev ${s.revision})`,
-			subtitle: `${s.rfqTitle} • ${s.resultStatus}`,
+			subtitle: `${s.rfqTitle} • ${s.resultStatus} • ${(s.items || []).length} product(s)`,
 			bodyHtml: `
 				<div class="info-banner blue" style="margin-bottom:12px"><span>Last submitted quotation captured on ${s.updatedAt}.</span></div>
 				${linesHtml}
@@ -145,6 +165,9 @@
 					{#each filtered as s (s.id)}
 						{@const rfq = isOpen ? getRfqByCode(s.rfqCode) : null}
 						{@const rk = isOpen && rfq ? getMyOpenBiddingRank(rfq) : null}
+						{@const itemCount = (s.items || []).length || 1}
+						{@const quotedCount = (s.items || []).filter((x) => x.participating !== false).length || 1}
+						{@const leadSum = isOpen && rfq && itemCount > 1 ? getOpenBiddingLeadingSummary(rfq) : null}
 						<tr>
 							<td>
 								<div class="cell-code">{s.id}</div>
@@ -152,12 +175,20 @@
 							</td>
 							<td>
 								<div class="cell-primary">{s.rfqTitle}</div>
-								<div class="cell-sub">{s.rfqCode}</div>
+								<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px">
+									<span class="cell-sub" style="margin:0">{s.rfqCode}</span>
+									<span class="mp-single-tag">{itemCount > 1 ? `${quotedCount}/${itemCount} products` : '1 product'}</span>
+								</div>
 							</td>
 							<td class="tabular">{s.updatedAt}</td>
 							{#if isOpen}
 								<td>
-									{#if rk}
+									{#if leadSum && leadSum.participatingCount > 0}
+										<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start">
+											<span class={['rank-pill', leadSum.leadingCount > 0 ? 'r1' : 'r2']}>Leading {leadSum.leadingCount}/{itemCount}</span>
+											{#if rk}<span class="cell-sub" style="margin:0">Pkg #{rk}</span>{/if}
+										</div>
+									{:else if rk}
 										<span class={['rank-pill', rk === 1 ? 'r1' : rk === 2 && 'r2']}>#{rk}</span>
 									{:else}
 										<span style="color:var(--text-faint)">—</span>

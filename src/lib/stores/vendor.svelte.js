@@ -20,7 +20,17 @@ function readPersisted() {
 	if (typeof localStorage === 'undefined') return null;
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY);
-		return raw ? JSON.parse(raw) : null;
+		if (!raw) return null;
+		const parsed = JSON.parse(raw);
+		// Seamless multi-product upgrade: refresh stale 1-line RFQ-1042 seed submission while preserving login/accounts
+		const deltaSubs = parsed?.submissionsByEmail?.['sales@deltaagro.example'];
+		const old1042 = Array.isArray(deltaSubs) ? deltaSubs.find((s) => s.rfqCode === 'RFQ-1042') : null;
+		if (old1042 && (!Array.isArray(old1042.items) || old1042.items.length < 3)) {
+			const freshSeed = buildSeedSubmissionsByEmail()['sales@deltaagro.example'].find((s) => s.rfqCode === 'RFQ-1042');
+			const idx = deltaSubs.findIndex((s) => s.rfqCode === 'RFQ-1042');
+			if (freshSeed && idx >= 0) deltaSubs[idx] = freshSeed;
+		}
+		return parsed;
 	} catch {
 		return null;
 	}
@@ -196,8 +206,102 @@ export function getSubmissionsByType(type) {
 	});
 }
 
+export function computeLineTotals(it) {
+	if (!it || it.participating === false) {
+		return { base: 0, discAmt: 0, net: 0, vatAmt: 0, aitAmt: 0, lineTotal: 0 };
+	}
+	const qty = Number(it.qty) || 0;
+	const unitPrice = Number(it.unitPrice) || 0;
+	const base = unitPrice * qty;
+	const discAmt = base * ((Number(it.disc) || 0) / 100);
+	const net = Math.max(0, base - discAmt);
+	const vatAmt = net * ((Number(it.vat) || 0) / 100);
+	const aitAmt = net * ((Number(it.ait) || 0) / 100);
+	return { base, discAmt, net, vatAmt, aitAmt, lineTotal: net + vatAmt + aitAmt };
+}
+
 /**
- * Computes live Open Bidding leaderboard (lowest grandTotal = Rank #1).
+ * Per-product Open Bidding leaderboard (lowest lineTotal = Rank #1).
+ * For Close Bidding ('close'), strictly returns [] to hide competitors.
+ */
+export function getOpenBiddingLineRanking(rfq, itemId) {
+	if (!rfq || rfq.biddingType !== 'open') return [];
+	const item = (rfq.items || []).find((i) => String(i.id) === String(itemId));
+	if (!item) return [];
+	const myEmail = String(vendorState.activeVendorEmail || '').toLowerCase();
+	const mySub = getSubmissionForRfq(rfq.code);
+	const me = getActiveVendor();
+
+	const entries = [];
+	(item.competitorBids || []).forEach((cb) => {
+		if (String(cb.vendorEmail || '').toLowerCase() === myEmail) return;
+		const lt = Number(cb.lineTotal) || (Number(cb.unitPrice) || 0) * (Number(item.qty) || 0);
+		entries.push({
+			id: cb.id,
+			label: cb.label,
+			unitPrice: Number(cb.unitPrice) || 0,
+			lineTotal: lt,
+			grandTotal: lt,
+			updatedAt: cb.updatedAt,
+			isMe: false
+		});
+	});
+
+	const myItem = mySub?.items?.find((x) => String(x.id) === String(item.id));
+	if (mySub && myItem && myItem.participating !== false && (Number(myItem.unitPrice) || 0) > 0) {
+		const calc = computeLineTotals(myItem);
+		const lt = calc.lineTotal || Number(myItem.lineTotal) || 0;
+		entries.push({
+			id: `${mySub.id}-L${item.id}`,
+			label: `${me?.name || 'You'} (You)`,
+			unitPrice: Number(myItem.unitPrice) || 0,
+			lineTotal: lt,
+			grandTotal: lt,
+			updatedAt: mySub.updatedAt,
+			revision: mySub.revision || 1,
+			isMe: true
+		});
+	}
+
+	entries.sort((a, b) => a.lineTotal - b.lineTotal);
+	const lowest = entries[0]?.lineTotal || 0;
+	const lowestUnit = entries[0]?.unitPrice || 0;
+
+	return entries.map((e, idx) => ({
+		...e,
+		rank: idx + 1,
+		diffFromL1: e.lineTotal - lowest,
+		diffUnitFromL1: e.unitPrice - lowestUnit
+	}));
+}
+
+export function getMyOpenBiddingLineRank(rfq, itemId) {
+	const board = getOpenBiddingLineRanking(rfq, itemId);
+	const mine = board.find((e) => e.isMe);
+	return mine ? mine.rank : null;
+}
+
+export function getOpenBiddingLeadingSummary(rfq) {
+	const items = rfq?.items || [];
+	const totalLines = items.length;
+	if (!rfq || rfq.biddingType !== 'open' || totalLines === 0) {
+		return { leadingCount: 0, participatingCount: 0, totalLines };
+	}
+	let leadingCount = 0;
+	let participatingCount = 0;
+	items.forEach((it) => {
+		const rk = getMyOpenBiddingLineRank(rfq, it.id);
+		if (rk !== null) {
+			participatingCount += 1;
+			if (rk === 1) leadingCount += 1;
+		}
+	});
+	return { leadingCount, participatingCount, totalLines };
+}
+
+/**
+ * Computes live Open Bidding package leaderboard (lowest grandTotal = Rank #1).
+ * Aggregates per-product competitorBids when present, falling back to RFQ-level competitorBids.
  * For Close Bidding ('close'), returns empty array to enforce strict privacy.
  */
 export function getOpenBiddingRanking(rfq) {
@@ -205,26 +309,70 @@ export function getOpenBiddingRanking(rfq) {
 	const myEmail = String(vendorState.activeVendorEmail || '').toLowerCase();
 	const mySub = getSubmissionForRfq(rfq.code);
 	const me = getActiveVendor();
+	const items = rfq.items || [];
+	const totalLines = items.length || 1;
+	const hasLineBids = items.some((it) => (it.competitorBids || []).length > 0);
 
 	const entries = [];
-	(rfq.competitorBids || []).forEach((cb) => {
-		if (String(cb.vendorEmail || '').toLowerCase() === myEmail) return;
-		entries.push({
-			id: cb.id,
-			label: cb.label,
-			unitPrice: Number(cb.unitPrice) || 0,
-			grandTotal: Number(cb.grandTotal) || 0,
-			updatedAt: cb.updatedAt,
-			isMe: false
+	if (hasLineBids) {
+		const byVendor = new Map();
+		items.forEach((it) => {
+			(it.competitorBids || []).forEach((cb) => {
+				const key = String(cb.vendorEmail || cb.label).toLowerCase();
+				if (key === myEmail) return;
+				const lt = Number(cb.lineTotal) || (Number(cb.unitPrice) || 0) * (Number(it.qty) || 0);
+				if (!byVendor.has(key)) {
+					byVendor.set(key, {
+						id: `pkg-${key}`,
+						label: cb.label,
+						grandTotal: 0,
+						quotedLines: 0,
+						updatedAt: cb.updatedAt,
+						isMe: false
+					});
+				}
+				const agg = byVendor.get(key);
+				agg.grandTotal += lt;
+				agg.quotedLines += 1;
+				agg.updatedAt = cb.updatedAt || agg.updatedAt;
+			});
 		});
-	});
+		byVendor.forEach((agg) => {
+			entries.push({
+				...agg,
+				unitPrice: totalLines === 1 ? agg.grandTotal / (items[0]?.qty || 1) : 0,
+				totalLines,
+				complete: agg.quotedLines >= totalLines
+			});
+		});
+	} else {
+		(rfq.competitorBids || []).forEach((cb) => {
+			if (String(cb.vendorEmail || '').toLowerCase() === myEmail) return;
+			entries.push({
+				id: cb.id,
+				label: cb.label,
+				unitPrice: Number(cb.unitPrice) || 0,
+				grandTotal: Number(cb.grandTotal) || 0,
+				quotedLines: totalLines,
+				totalLines,
+				complete: true,
+				updatedAt: cb.updatedAt,
+				isMe: false
+			});
+		});
+	}
 
 	if (mySub) {
+		const activeItems = (mySub.items || []).filter((x) => x.participating !== false && (Number(x.unitPrice) || 0) > 0);
+		const quotedLines = activeItems.length || (mySub.grandTotal > 0 ? 1 : 0);
 		entries.push({
 			id: mySub.id,
 			label: `${me?.name || 'You'} (You)`,
 			unitPrice: Number(mySub.items?.[0]?.unitPrice) || 0,
 			grandTotal: Number(mySub.grandTotal) || 0,
+			quotedLines,
+			totalLines,
+			complete: quotedLines >= totalLines,
 			updatedAt: mySub.updatedAt,
 			revision: mySub.revision || 1,
 			isMe: true
