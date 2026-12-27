@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		getDraftForRfq,
+		getOpenBiddingRanking,
 		getRfqByCode,
 		getSubmissionForRfq,
 		openModal,
@@ -25,6 +26,51 @@
 	const rfq = $derived(getRfqByCode(code));
 	const submission = $derived(rfq ? getSubmissionForRfq(rfq.code) : null);
 	const isLocked = $derived(!rfq || isDeadlinePassed(rfq));
+	const isOpenBidding = $derived(rfq?.biddingType === 'open');
+	const rankBoard = $derived(isOpenBidding ? getOpenBiddingRanking(rfq) : []);
+	const l1Entry = $derived(rankBoard[0] || null);
+	const myRankEntry = $derived(rankBoard.find((e) => e.isMe) || null);
+	let quickBidTotal = $state('');
+
+	$effect(() => {
+		if (isOpenBidding && !quickBidTotal && l1Entry) {
+			quickBidTotal = String(Math.max(1, Math.round(l1Entry.grandTotal - 25000)));
+		}
+	});
+
+	function handleQuickOpenBid() {
+		if (isLocked || !isOpenBidding) return;
+		const bidAmt = Number(quickBidTotal);
+		if (!Number.isFinite(bidAmt) || bidAmt <= 0) {
+			showToast('Enter a valid bid amount.', 'warn');
+			return;
+		}
+		const prevRank = myRankEntry?.rank || null;
+		const baseItem = itemQuotes[0];
+		if (baseItem && baseItem.qty > 0) {
+			// Adjust Line 1 unit price proportionally to match desired bid total
+			const taxFactor = (1 - (Number(baseItem.disc) || 0) / 100) * (1 + ((Number(baseItem.vat) || 0) + (Number(baseItem.ait) || 0)) / 100);
+			const rawUnit = bidAmt / (baseItem.qty * (taxFactor || 1));
+			baseItem.unitPrice = Number(rawUnit.toFixed(2));
+		}
+		const payload = {
+			...buildPayload(),
+			subtotal: bidAmt,
+			totalDisc: 0,
+			totalVat: 0,
+			totalAit: 0,
+			grandTotal: bidAmt,
+			termsAccepted: true
+		};
+		termsAccepted = true;
+		const rec = submitQuotation(rfq, payload);
+		const newRank = getOpenBiddingRanking(rfq).find((e) => e.isMe)?.rank || null;
+		if (newRank === 1 && prevRank !== 1) {
+			showToast(`Bid placed (${totals.currency} ${fmtMoney(bidAmt, 0)}) — You are now Rank #1!`);
+		} else {
+			showToast(`Bid updated (${rec.id} · Rev ${rec.revision}) — Current Rank #${newRank || '—'}.`, 'info');
+		}
+	}
 
 	let nowMs = $state(Date.now());
 	onMount(() => {
@@ -319,8 +365,8 @@
 		</button>
 	</div>
 {:else}
-	<button type="button" class="detail-back no-print" onclick={() => goto('/vendor/rfqs')}>
-		← Back to Open / Invited RFQs
+	<button type="button" class="detail-back no-print" onclick={() => goto(isOpenBidding ? '/vendor/open-bidding' : '/vendor/close-bidding')}>
+		← Back to {isOpenBidding ? 'Open Bidding' : 'Close Bidding'}
 	</button>
 
 	<section class="rfq-hero-card">
@@ -330,6 +376,9 @@
 					<span class="cell-code" style="font-size:13px">{rfq.code}</span>
 					<span class={['status-badge', isLocked ? 'status-red' : submission ? 'status-green' : 'status-blue']}>
 						<span class="status-dot"></span>{isLocked ? 'Closed (Locked)' : submission ? `Submitted · Rev ${submission.revision}` : 'Invited'}
+					</span>
+					<span class={['status-badge', isOpenBidding ? 'status-green' : 'status-blue']}>
+						{isOpenBidding ? 'Open Bidding' : 'Close Bidding · Sealed'}
 					</span>
 					<span class={['countdown-pill', isLocked ? 'closed' : isClosingSoon(rfq) && 'soon']}>
 						{getCountdownText(rfq, nowMs)}
@@ -358,6 +407,107 @@
 			<div class="rfq-meta-box"><div class="rfq-meta-label">Buyer Contact</div><div class="rfq-meta-val">{rfq.buyer.name}</div></div>
 		</div>
 	</section>
+
+	{#if isOpenBidding}
+		<section class="rank-board-card">
+			<div class="rank-board-head">
+				<div>
+					<h2 class="card-title">Live Open Bidding Ranking</h2>
+				</div>
+				<span class="status-badge status-green">Lowest bid = Rank #1</span>
+			</div>
+
+			<div class="rank-stats-strip">
+				<div class="rank-stat-box l1">
+					<div class="rank-stat-label">Rank #1 (Lowest Bid)</div>
+					<div class="rank-stat-val">
+						{l1Entry ? `${totals.currency} ${fmtMoney(l1Entry.grandTotal, 0)}` : 'No bids yet'}
+					</div>
+				</div>
+				<div class="rank-stat-box">
+					<div class="rank-stat-label">Your Current Rank</div>
+					<div class="rank-stat-val">
+						{myRankEntry ? `#${myRankEntry.rank} of ${rankBoard.length}` : 'Not ranked yet'}
+					</div>
+				</div>
+				<div class="rank-stat-box">
+					<div class="rank-stat-label">Gap to Rank #1</div>
+					<div class="rank-stat-val" style="color:{myRankEntry?.rank === 1 ? 'var(--green-text)' : 'var(--amber-text)'}">
+						{myRankEntry
+							? myRankEntry.rank === 1
+								? 'Leading (#1)'
+								: `+${totals.currency} ${fmtMoney(myRankEntry.diffFromL1, 0)}`
+							: '—'}
+					</div>
+				</div>
+			</div>
+
+			<div class="table-scroll">
+				<table class="rank-table">
+					<thead>
+						<tr>
+							<th style="width:82px">Rank</th>
+							<th>Bidder</th>
+							<th>Bid Amount ({totals.currency})</th>
+							<th>vs Rank #1</th>
+							<th>Updated</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each rankBoard as row (row.id)}
+							<tr class={[row.isMe && 'me-row']}>
+								<td>
+									<span class={['rank-pill', row.rank === 1 ? 'r1' : row.rank === 2 && 'r2']}>#{row.rank}</span>
+								</td>
+								<td style="font-weight:{row.isMe ? '700' : '500'}">
+									{row.label}
+									{#if row.isMe && row.revision}
+										<span class="cell-sub" style="display:inline;margin-left:6px">Rev {row.revision}</span>
+									{/if}
+								</td>
+								<td class="tabular" style="font-weight:700;color:{row.rank === 1 ? 'var(--green-text)' : 'var(--text-primary)'}">
+									{totals.currency} {fmtMoney(row.grandTotal, 0)}
+								</td>
+								<td class="tabular" style="font-size:12px;color:{row.diffFromL1 === 0 ? 'var(--green-text)' : 'var(--text-secondary)'}">
+									{row.diffFromL1 === 0 ? 'Lowest (L1)' : `+${fmtMoney(row.diffFromL1, 0)}`}
+								</td>
+								<td class="tabular" style="font-size:11.5px;color:var(--text-muted)">{row.updatedAt}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+
+			{#if !isLocked}
+				<div class="quick-bid-bar no-print">
+					<label for="qbAmt" style="font-size:12.5px;font-weight:600;color:var(--text-strong)">
+						Adjust Your Total Bid ({totals.currency}):
+					</label>
+					<input id="qbAmt" type="number" min="1" step="1000" class="quick-bid-input" bind:value={quickBidTotal} />
+					<button type="button" class="btn btn-primary btn-sm" onclick={handleQuickOpenBid}>
+						{myRankEntry ? 'Update Bid & Re-rank' : 'Place Bid'}
+					</button>
+					{#if l1Entry && myRankEntry?.rank !== 1}
+						<button
+							type="button"
+							class="btn btn-soft-blue btn-xs"
+							onclick={() => {
+								quickBidTotal = String(Math.max(1, Math.round(l1Entry.grandTotal - 10000)));
+								handleQuickOpenBid();
+							}}
+						>
+							Beat #1 (−10,000)
+						</button>
+					{/if}
+				</div>
+			{/if}
+		</section>
+	{:else}
+		<div class="info-banner blue" style="margin-bottom:12px">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="9" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>
+			<span><strong>Close Bidding (Sealed):</strong> Other bidders' amounts and rankings are hidden. Only your own quotation is visible.</span>
+		</div>
+	{/if}
 
 	{#if isLocked}
 		<div class="info-banner red">

@@ -184,6 +184,74 @@ export function getClosingSoonRfqs() {
 	return getActiveRfqs().filter((r) => isClosingSoon(r));
 }
 
+export function getActiveRfqsByType(type) {
+	return getActiveRfqs().filter((r) => (r.biddingType || 'close') === type);
+}
+
+export function getSubmissionsByType(type) {
+	const subs = getVendorSubmissions();
+	return subs.filter((s) => {
+		const rfq = getRfqByCode(s.rfqCode);
+		return rfq ? (rfq.biddingType || 'close') === type : type === 'close';
+	});
+}
+
+/**
+ * Computes live Open Bidding leaderboard (lowest grandTotal = Rank #1).
+ * For Close Bidding ('close'), returns empty array to enforce strict privacy.
+ */
+export function getOpenBiddingRanking(rfq) {
+	if (!rfq || rfq.biddingType !== 'open') return [];
+	const myEmail = String(vendorState.activeVendorEmail || '').toLowerCase();
+	const mySub = getSubmissionForRfq(rfq.code);
+	const me = getActiveVendor();
+
+	const entries = [];
+	(rfq.competitorBids || []).forEach((cb) => {
+		if (String(cb.vendorEmail || '').toLowerCase() === myEmail) return;
+		entries.push({
+			id: cb.id,
+			label: cb.label,
+			unitPrice: Number(cb.unitPrice) || 0,
+			grandTotal: Number(cb.grandTotal) || 0,
+			updatedAt: cb.updatedAt,
+			isMe: false
+		});
+	});
+
+	if (mySub) {
+		entries.push({
+			id: mySub.id,
+			label: `${me?.name || 'You'} (You)`,
+			unitPrice: Number(mySub.items?.[0]?.unitPrice) || 0,
+			grandTotal: Number(mySub.grandTotal) || 0,
+			updatedAt: mySub.updatedAt,
+			revision: mySub.revision || 1,
+			isMe: true
+		});
+	}
+
+	entries.sort((a, b) => a.grandTotal - b.grandTotal);
+	const lowest = entries[0]?.grandTotal || 0;
+
+	return entries.map((e, idx) => ({
+		...e,
+		rank: idx + 1,
+		diffFromL1: e.grandTotal - lowest
+	}));
+}
+
+export function getMyOpenBiddingRank(rfq) {
+	const board = getOpenBiddingRanking(rfq);
+	const mine = board.find((e) => e.isMe);
+	return mine ? mine.rank : null;
+}
+
+export function getLowestOpenBid(rfq) {
+	const board = getOpenBiddingRanking(rfq);
+	return board[0] || null;
+}
+
 export function saveDraftQuotation(rfqCode, draft) {
 	const em = String(vendorState.activeVendorEmail || '').toLowerCase();
 	if (!vendorState.draftsByEmail[em]) vendorState.draftsByEmail[em] = {};

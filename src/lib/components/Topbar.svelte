@@ -16,9 +16,13 @@
 
 	const crumb = $derived.by(() => {
 		if (pathname === '/vendor/dashboard') return ['Vendor Portal', 'Dashboard'];
-		if (pathname === '/vendor/rfqs') return ['RFQs', 'Open / Invited RFQs'];
-		if (pathname.startsWith('/vendor/rfqs/')) return ['RFQs', pathname.split('/')[3]?.toUpperCase() || 'Quotation'];
-		if (pathname === '/vendor/history') return ['RFQs', 'Past Quotations'];
+		if (pathname === '/vendor/open-bidding') return ['Open Bidding', 'Live Bids'];
+		if (pathname === '/vendor/open-bidding/history') return ['Open Bidding', 'Past Quotations'];
+		if (pathname === '/vendor/close-bidding') return ['Close Bidding', 'Sealed RFQs'];
+		if (pathname === '/vendor/close-bidding/history') return ['Close Bidding', 'Past Quotations'];
+		if (pathname === '/vendor/rfqs') return ['Bidding & Close Bidding', 'All RFQs'];
+		if (pathname.startsWith('/vendor/rfqs/')) return ['Bidding', pathname.split('/')[3]?.toUpperCase() || 'Quotation'];
+		if (pathname === '/vendor/history') return ['Bidding & Close Bidding', 'Past Quotations'];
 		if (pathname === '/notifications') return ['Overview', 'Notifications'];
 		if (pathname === '/profile') return ['Account', 'Company Profile'];
 		if (pathname === '/settings') return ['Account', 'Settings'];

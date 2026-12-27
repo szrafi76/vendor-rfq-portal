@@ -174,12 +174,13 @@ function formatDueFromIso(iso) {
 
 const RFQ_DETAIL_LIBRARY = {
 	'RFQ-1042': {
+		biddingType: 'open',
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example', 'arif@rupsha.example'],
 		plant: 'Chattogram Food Plant (P200)',
 		category: 'Oils and fats',
 		floatedDate: '8 Dec 2026, 9:00 AM',
 		dueAtIso: futureIso(4, 17, 0),
-		method: 'Live Reverse Auction',
+		method: 'Open Bidding (Reverse Auction)',
 		enableMonthlyTrend: true,
 		enableCostSheet: true,
 		excelTemplateEnabled: true,
@@ -187,6 +188,11 @@ const RFQ_DETAIL_LIBRARY = {
 		excelTemplatePassword: 'AVL-1042-PO',
 		materialTrendName: 'Palm Olein RBD (BDT / L)',
 		currencyDefault: 'BDT',
+		competitorBids: [
+			{ id: 'cb-1042-1', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 166.5, grandTotal: 5860000, updatedAt: '27 Dec 2026, 1:42 PM' },
+			{ id: 'cb-1042-2', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 171.8, grandTotal: 6045000, updatedAt: '27 Dec 2026, 11:18 AM' },
+			{ id: 'cb-1042-3', vendorEmail: 'bids@padmaoil.example', label: 'Supplier D', unitPrice: 176.0, grandTotal: 6190000, updatedAt: '26 Dec 2026, 4:50 PM' }
+		],
 		buyer: { name: 'Rafi Zaman', role: 'Procurement Buyer (RM)', email: 'rafi.zaman@akijfood.com' },
 		description:
 			'Supply of refined, bleached, and deodorized (RBD) Palm Olein meeting food-grade specifications for continuous biscuit and confectionery production lines. Initial sealed quotes must be submitted before the live reverse auction window.',
@@ -228,12 +234,13 @@ const RFQ_DETAIL_LIBRARY = {
 		}
 	},
 	'RFQ-1041': {
+		biddingType: 'close',
 		invitedEmails: ['sales@deltaagro.example', 'bids@hygienechem.example'],
 		plant: 'Gazipur Refinery Plant (P100)',
 		category: 'Cleaning chemicals',
 		floatedDate: '1 Dec 2026, 10:15 AM',
 		dueAtIso: futureIso(0, 22, 0), // Closing soon (today!)
-		method: 'Sealed Two-Envelope Tender',
+		method: 'Close Bidding (Sealed)',
 		enableMonthlyTrend: false,
 		enableCostSheet: true,
 		excelTemplateEnabled: false,
@@ -275,12 +282,13 @@ const RFQ_DETAIL_LIBRARY = {
 		}
 	},
 	'RFQ-1040': {
+		biddingType: 'close',
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example'],
 		plant: 'Gazipur Refinery Plant (P100)',
 		category: 'Sweeteners & Gases',
 		floatedDate: '4 Dec 2026, 11:30 AM',
 		dueAtIso: futureIso(6, 16, 0),
-		method: 'Sealed Single-Envelope RFQ',
+		method: 'Close Bidding (Sealed)',
 		enableMonthlyTrend: true,
 		enableCostSheet: true,
 		excelTemplateEnabled: true,
@@ -327,12 +335,13 @@ const RFQ_DETAIL_LIBRARY = {
 		}
 	},
 	'RFQ-1039': {
+		biddingType: 'close',
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example'],
 		plant: 'Sirajganj Dairy Plant (P110)',
 		category: 'Dairy',
 		floatedDate: '19 Nov 2026, 9:30 AM',
 		dueAtIso: '2026-12-03T17:00:00.000Z',
-		method: 'Annual Framework Contract',
+		method: 'Close Bidding (Sealed)',
 		enableMonthlyTrend: false,
 		enableCostSheet: true,
 		excelTemplateEnabled: false,
@@ -355,12 +364,17 @@ const RFQ_DETAIL_LIBRARY = {
 		additionalInfoDefaults: { ...DEFAULT_ADDITIONAL_INFO, pointOfDelivery: 'Sirajganj Dairy Plant (P110)' }
 	},
 	'RFQ-1037': {
+		biddingType: 'open',
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example'],
 		plant: 'Gazipur Refinery Plant (P100)',
 		category: 'Bulk Commodities',
 		floatedDate: '22 Nov 2026, 9:00 AM',
 		dueAtIso: '2026-12-01T15:00:00.000Z',
-		method: 'Sealed Two-Envelope Tender',
+		method: 'Open Bidding (Reverse Auction)',
+		competitorBids: [
+			{ id: 'cb-1037-1', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 125.43, grandTotal: 11264000, updatedAt: '1 Dec 2026, 2:40 PM' },
+			{ id: 'cb-1037-2', vendorEmail: 'bids@easternsugar.example', label: 'Supplier C', unitPrice: 129.1, grandTotal: 11490000, updatedAt: '1 Dec 2026, 1:15 PM' }
+		],
 		enableMonthlyTrend: false,
 		enableCostSheet: true,
 		excelTemplateEnabled: false,
@@ -384,12 +398,13 @@ const RFQ_DETAIL_LIBRARY = {
 		additionalInfoDefaults: { ...DEFAULT_ADDITIONAL_INFO }
 	},
 	'RFQ-1038': {
+		biddingType: 'close',
 		invitedEmails: ['sales@deltaagro.example', 'arif@rupsha.example'],
 		plant: 'Chattogram Food Plant (P200)',
 		category: 'Cocoa',
 		floatedDate: '28 Nov 2026, 11:00 AM',
 		dueAtIso: '2026-12-09T14:00:00.000Z',
-		method: 'Sealed Single-Envelope RFQ',
+		method: 'Close Bidding (Sealed)',
 		enableMonthlyTrend: false,
 		enableCostSheet: false,
 		excelTemplateEnabled: false,
@@ -409,12 +424,13 @@ const RFQ_DETAIL_LIBRARY = {
 		additionalInfoDefaults: { ...DEFAULT_ADDITIONAL_INFO, pointOfDelivery: 'Chattogram Food Plant (P200)' }
 	},
 	'RFQ-1036': {
+		biddingType: 'close',
 		invitedEmails: ['bids@hygienechem.example'],
 		plant: 'All Plants',
 		category: 'PPE & Safety',
 		floatedDate: '20 Nov 2026, 10:00 AM',
 		dueAtIso: '2026-11-28T17:00:00.000Z',
-		method: 'Sealed Single-Envelope RFQ',
+		method: 'Close Bidding (Sealed)',
 		enableMonthlyTrend: false,
 		enableCostSheet: false,
 		excelTemplateEnabled: false,
@@ -489,8 +505,10 @@ export function enrichRfq(raw, awards = []) {
 	}
 
 	// Dynamic fallback for newly published RFQs created in E-Procurement
+	const inferredType = st === 'bidding' ? 'open' : 'close';
 	return {
 		...raw,
+		biddingType: inferredType,
 		invitedEmails: ['sales@deltaagro.example', 'sales@bengaldairy.example'],
 		bucket: isPast ? 'past' : 'active',
 		plant: 'Northwind Foods & Beverages',
@@ -501,7 +519,8 @@ export function enrichRfq(raw, awards = []) {
 		deadlineDate: dueDisplay.split(',')[0],
 		deadlineTime: dueDisplay.split(',')[1]?.trim() || '5:00 PM',
 		deadlineFull: dueDisplay,
-		method: raw.status === 'Bidding' ? 'Live Reverse Auction' : 'Sealed Single-Envelope RFQ',
+		method: inferredType === 'open' ? 'Open Bidding (Reverse Auction)' : 'Close Bidding (Sealed)',
+		competitorBids: [],
 		enableMonthlyTrend: true,
 		enableCostSheet: true,
 		excelTemplateEnabled: false,
