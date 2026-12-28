@@ -4,15 +4,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const EPROC_DATA_PATH = path.resolve(
-	process.cwd(),
-	'../Test 1/e-procurement-svelte/src/lib/data/eprocData.js'
-);
+const EPROC_DATA_CANDIDATES = [
+	path.resolve(process.cwd(), '../E-procurement Organization/e-procurement-svelte/src/lib/data/eprocData.js'),
+	path.resolve(process.cwd(), '../Test 1/e-procurement-svelte/src/lib/data/eprocData.js'),
+	'C:/Users/rafi/OneDrive - Akij Venture Ltd/Desktop/Test 1/e-procurement-svelte/src/lib/data/eprocData.js'
+];
+const EPROC_DATA_PATH =
+	EPROC_DATA_CANDIDATES.find((p) => fs.existsSync(p)) || EPROC_DATA_CANDIDATES[0];
 
-const PORTAL_ACCESS_PATH = path.resolve(
-	process.cwd(),
-	'../portal-access-shared.json'
-);
+const PORTAL_ACCESS_CANDIDATES = [
+	path.resolve(process.cwd(), '../portal-access-shared.json'),
+	'C:/Users/rafi/OneDrive - Akij Venture Ltd/Desktop/portal-access-shared.json'
+];
+const PORTAL_ACCESS_PATH =
+	PORTAL_ACCESS_CANDIDATES.find((p) => fs.existsSync(p)) || PORTAL_ACCESS_CANDIDATES[0];
 
 function readJsonBody(req) {
 	return new Promise((resolve, reject) => {
