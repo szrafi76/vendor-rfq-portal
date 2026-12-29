@@ -22,10 +22,10 @@ function readPersisted() {
 		const raw = localStorage.getItem(STORAGE_KEY);
 		if (!raw) return null;
 		const parsed = JSON.parse(raw);
-		// Seamless multi-product upgrade: refresh stale 1-line RFQ-1042 seed submission while preserving login/accounts
+		// Seamless multi-product upgrade: refresh stale <10-line RFQ-1042 seed submission while preserving login/accounts
 		const deltaSubs = parsed?.submissionsByEmail?.['sales@deltaagro.example'];
 		const old1042 = Array.isArray(deltaSubs) ? deltaSubs.find((s) => s.rfqCode === 'RFQ-1042') : null;
-		if (old1042 && (!Array.isArray(old1042.items) || old1042.items.length < 3)) {
+		if (old1042 && (!Array.isArray(old1042.items) || old1042.items.length < 10 || old1042.grandTotal === 26130097)) {
 			const freshSeed = buildSeedSubmissionsByEmail()['sales@deltaagro.example'].find((s) => s.rfqCode === 'RFQ-1042');
 			const idx = deltaSubs.findIndex((s) => s.rfqCode === 'RFQ-1042');
 			if (freshSeed && idx >= 0) deltaSubs[idx] = freshSeed;

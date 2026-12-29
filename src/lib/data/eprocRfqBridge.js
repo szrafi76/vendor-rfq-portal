@@ -192,13 +192,20 @@ const RFQ_DETAIL_LIBRARY = {
 		competitorBids: [],
 		buyer: { name: 'Rafi Zaman', role: 'Procurement Buyer (RM)', email: 'rafi.zaman@akijfood.com' },
 		description:
-			'Multi-product reverse auction for food-grade edible oils (RBD Palm Olein, Refined Soybean Oil, and Palm Kernel Olein) for Chattogram Food Plant (P200). Vendors may bid on one or more product lines.',
+			'Multi-product reverse auction (10 product lines) for food-grade edible oils, specialty fats, and dairy fats for Chattogram Food Plant (P200). Vendors may bid on one or more product lines.',
 		techSpecs: [
 			{ id: 'ts-1', itemId: 1, name: 'Free Fatty Acid (as palmitic)', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '≤ 0.10', visibleToVendor: true },
 			{ id: 'ts-2', itemId: 1, name: 'Peroxide Value at Unloading', unit: 'meq/kg', inputType: 'number', weightage: 25, expectedValue: '≤ 2.0', visibleToVendor: true },
 			{ id: 'ts-3', itemId: 2, name: 'Moisture & Volatile Matter', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '≤ 0.05', visibleToVendor: true },
 			{ id: 'ts-4', itemId: 2, name: 'Refractive Index @ 40°C', unit: 'RI', inputType: 'number', weightage: 20, expectedValue: '1.466–1.470', visibleToVendor: false },
 			{ id: 'ts-5', itemId: 3, name: 'Slip Melting Point', unit: '°C', inputType: 'number', weightage: 30, expectedValue: '22–26', visibleToVendor: true },
+			{ id: 'ts-8', itemId: 4, name: 'Cold Test (0°C, 5.5 hrs)', unit: 'Result', inputType: 'yesno', weightage: 25, expectedValue: 'Yes', visibleToVendor: true },
+			{ id: 'ts-9', itemId: 5, name: 'Lauric Acid Content', unit: '%', inputType: 'percent', weightage: 25, expectedValue: '45–52', visibleToVendor: true },
+			{ id: 'ts-10', itemId: 6, name: 'Smoke Point', unit: '°C', inputType: 'number', weightage: 25, expectedValue: '≥ 230', visibleToVendor: true },
+			{ id: 'ts-11', itemId: 7, name: 'Erucic Acid Level', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '≤ 2.0', visibleToVendor: true },
+			{ id: 'ts-12', itemId: 8, name: 'Solid Fat Content @ 20°C', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '20–26', visibleToVendor: true },
+			{ id: 'ts-13', itemId: 9, name: 'SFC @ 30°C (Sharp Melt)', unit: '%', inputType: 'percent', weightage: 30, expectedValue: '45–55', visibleToVendor: true },
+			{ id: 'ts-14', itemId: 10, name: 'Milk Fat Purity (Anhydrous)', unit: '%', inputType: 'percent', weightage: 35, expectedValue: '≥ 99.8', visibleToVendor: true },
 			{ id: 'ts-6', name: 'Halal & Batch COA Available', unit: 'Compliance', inputType: 'yesno', weightage: 15, expectedValue: 'Yes', visibleToVendor: true },
 			{ id: 'ts-7', name: 'Packaging Type / Drum Liner Note', unit: 'Text', inputType: 'text', weightage: 10, expectedValue: '190 kg epoxy lined drum', visibleToVendor: false }
 		],
@@ -250,6 +257,104 @@ const RFQ_DETAIL_LIBRARY = {
 					{ id: 'cb-1042-3-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 205.0, lineTotal: 1935200, updatedAt: '27 Dec 2026, 2:01 PM' },
 					{ id: 'cb-1042-3-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 209.5, lineTotal: 1977680, updatedAt: '27 Dec 2026, 12:14 PM' }
 				]
+			},
+			{
+				id: 4,
+				code: '100431',
+				name: 'Sunflower oil, refined (Winterized)',
+				qty: 12000,
+				unit: 'L',
+				defaultUnitPrice: 228.0,
+				needBy: '16 Jan 2027',
+				trendName: 'Refined Sunflower Oil (BDT / L)',
+				competitorBids: [
+					{ id: 'cb-1042-4-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 224.0, lineTotal: 3171840, updatedAt: '27 Dec 2026, 3:12 PM' },
+					{ id: 'cb-1042-4-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 229.5, lineTotal: 3249720, updatedAt: '27 Dec 2026, 11:40 AM' }
+				]
+			},
+			{
+				id: 5,
+				code: '100438',
+				name: 'RBD Coconut oil (Food Grade)',
+				qty: 6500,
+				unit: 'KG',
+				defaultUnitPrice: 268.0,
+				needBy: '18 Jan 2027',
+				trendName: 'RBD Coconut Oil (BDT / KG)',
+				competitorBids: [
+					{ id: 'cb-1042-5-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 258.0, lineTotal: 1978860, updatedAt: '28 Dec 2026, 9:45 AM' },
+					{ id: 'cb-1042-5-d', vendorEmail: 'bids@padmaoil.example', label: 'Supplier D', unitPrice: 265.0, lineTotal: 2032550, updatedAt: '27 Dec 2026, 5:10 PM' }
+				]
+			},
+			{
+				id: 6,
+				code: '100442',
+				name: 'Corn oil, refined (Bulk)',
+				qty: 5000,
+				unit: 'L',
+				defaultUnitPrice: 245.0,
+				needBy: '19 Jan 2027',
+				trendName: 'Refined Corn Oil (BDT / L)',
+				competitorBids: [
+					{ id: 'cb-1042-6-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 241.0, lineTotal: 1421900, updatedAt: '27 Dec 2026, 4:05 PM' },
+					{ id: 'cb-1042-6-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 246.0, lineTotal: 1451400, updatedAt: '26 Dec 2026, 3:30 PM' }
+				]
+			},
+			{
+				id: 7,
+				code: '100449',
+				name: 'Canola oil, low-erucic (Food Grade)',
+				qty: 9000,
+				unit: 'L',
+				defaultUnitPrice: 215.0,
+				needBy: '20 Jan 2027',
+				trendName: 'Canola Oil (BDT / L)',
+				competitorBids: [
+					{ id: 'cb-1042-7-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 206.5, lineTotal: 2193030, updatedAt: '28 Dec 2026, 10:12 AM' },
+					{ id: 'cb-1042-7-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 213.0, lineTotal: 2262060, updatedAt: '27 Dec 2026, 6:02 PM' }
+				]
+			},
+			{
+				id: 8,
+				code: '100455',
+				name: 'Bakery shortening (Hydrogenated)',
+				qty: 7500,
+				unit: 'KG',
+				defaultUnitPrice: 198.0,
+				needBy: '22 Jan 2027',
+				trendName: 'Bakery Shortening (BDT / KG)',
+				competitorBids: [
+					{ id: 'cb-1042-8-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 188.0, lineTotal: 1663800, updatedAt: '28 Dec 2026, 8:55 AM' },
+					{ id: 'cb-1042-8-d', vendorEmail: 'bids@padmaoil.example', label: 'Supplier D', unitPrice: 192.0, lineTotal: 1699200, updatedAt: '27 Dec 2026, 2:44 PM' }
+				]
+			},
+			{
+				id: 9,
+				code: '100462',
+				name: 'Cocoa butter substitute (CBS)',
+				qty: 4000,
+				unit: 'KG',
+				defaultUnitPrice: 365.0,
+				needBy: '24 Jan 2027',
+				trendName: 'Cocoa Butter Substitute (BDT / KG)',
+				competitorBids: [
+					{ id: 'cb-1042-9-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 352.0, lineTotal: 1661440, updatedAt: '28 Dec 2026, 9:20 AM' },
+					{ id: 'cb-1042-9-c', vendorEmail: 'arif@rupsha.example', label: 'Supplier C', unitPrice: 360.0, lineTotal: 1699200, updatedAt: '27 Dec 2026, 1:18 PM' }
+				]
+			},
+			{
+				id: 10,
+				code: '100470',
+				name: 'Anhydrous milk fat (AMF)',
+				qty: 3200,
+				unit: 'KG',
+				defaultUnitPrice: 820.0,
+				needBy: '25 Jan 2027',
+				trendName: 'Anhydrous Milk Fat (BDT / KG)',
+				competitorBids: [
+					{ id: 'cb-1042-10-b', vendorEmail: 'sales@bengaldairy.example', label: 'Supplier B', unitPrice: 795.0, lineTotal: 3001920, updatedAt: '28 Dec 2026, 10:02 AM' },
+					{ id: 'cb-1042-10-d', vendorEmail: 'bids@padmaoil.example', label: 'Supplier D', unitPrice: 818.0, lineTotal: 3088768, updatedAt: '27 Dec 2026, 4:38 PM' }
+				]
 			}
 		],
 		costSheetHeads: [
@@ -261,7 +366,18 @@ const RFQ_DETAIL_LIBRARY = {
 			{ id: 'cs-6', itemId: 2, label: 'Degumming & neutralization', mode: 'number', expectedValue: '9.00', expectedVisibleToVendor: true, defaultVal: 8.5 },
 			{ id: 'cs-7', itemId: 2, label: 'Bulk tanker freight', mode: 'number', expectedValue: '7.00', expectedVisibleToVendor: false, defaultVal: 7.0 },
 			{ id: 'cs-8', itemId: 3, label: 'Kernel oil ex-refinery', mode: 'number', expectedValue: '188.00', expectedVisibleToVendor: true, defaultVal: 191.0 },
-			{ id: 'cs-9', itemId: 3, label: 'Drum packing & COA', mode: 'number', expectedValue: '16.00', expectedVisibleToVendor: false, defaultVal: 16.0 }
+			{ id: 'cs-9', itemId: 3, label: 'Drum packing & COA', mode: 'number', expectedValue: '16.00', expectedVisibleToVendor: false, defaultVal: 16.0 },
+			{ id: 'cs-10', itemId: 4, label: 'Refined sunflower oil base', mode: 'number', expectedValue: '202.00', expectedVisibleToVendor: true, defaultVal: 200.0 },
+			{ id: 'cs-11', itemId: 4, label: 'Winterization & freight', mode: 'number', expectedValue: '18.00', expectedVisibleToVendor: false, defaultVal: 18.0 },
+			{ id: 'cs-12', itemId: 5, label: 'Coconut oil ex-mill', mode: 'number', expectedValue: '240.00', expectedVisibleToVendor: true, defaultVal: 242.0 },
+			{ id: 'cs-13', itemId: 5, label: 'Drums & handling', mode: 'number', expectedValue: '19.00', expectedVisibleToVendor: false, defaultVal: 19.0 },
+			{ id: 'cs-14', itemId: 6, label: 'Refined corn oil base', mode: 'number', expectedValue: '220.00', expectedVisibleToVendor: true, defaultVal: 218.0 },
+			{ id: 'cs-15', itemId: 6, label: 'Logistics & insurance', mode: 'number', expectedValue: '16.00', expectedVisibleToVendor: false, defaultVal: 16.0 },
+			{ id: 'cs-16', itemId: 7, label: 'Canola oil base', mode: 'number', expectedValue: '192.00', expectedVisibleToVendor: true, defaultVal: 194.0 },
+			{ id: 'cs-17', itemId: 7, label: 'Import handling & freight', mode: 'number', expectedValue: '15.00', expectedVisibleToVendor: false, defaultVal: 15.0 },
+			{ id: 'cs-18', itemId: 8, label: 'Hydrogenated fat base', mode: 'number', expectedValue: '175.00', expectedVisibleToVendor: true, defaultVal: 0 },
+			{ id: 'cs-19', itemId: 9, label: 'CBS specialty base', mode: 'number', expectedValue: '330.00', expectedVisibleToVendor: true, defaultVal: 0 },
+			{ id: 'cs-20', itemId: 10, label: 'Imported AMF base', mode: 'number', expectedValue: '765.00', expectedVisibleToVendor: true, defaultVal: 0 }
 		],
 		documents: [
 			{ id: 'doc-1042-1', name: 'RFQ-1042_Technical_Drawing_TankBay.pdf', type: 'PDF', size: '428 KB' },
@@ -642,14 +758,29 @@ export function buildSeedSubmissionsByEmail() {
 				submittedAt: '12 Dec 2026, 2:18 PM',
 				updatedAt: '14 Dec 2026, 4:05 PM',
 				currency: 'BDT',
-				subtotal: 9170000,
+				subtotal: 20669000,
 				totalDisc: 50850,
-				totalVat: 1367872.5,
-				totalAit: 273574.5,
-				grandTotal: 10760597,
+				totalVat: 3092722.5,
+				totalAit: 618544.5,
+				grandTotal: 24329417,
 				termsAccepted: true,
-				notes: 'Ready for reverse auction. Fresh refined batch with Halal & COA across all 3 edible oil lines.',
-				techValues: { 'ts-1': '0.08', 'ts-2': '1.6', 'ts-3': '0.04', 'ts-4': '1.468', 'ts-5': '24', 'ts-6': 'Yes', 'ts-7': '190 kg lined epoxy food-grade drums' },
+				notes: 'Ready for reverse auction across 10 edible oil & specialty fat lines (Line 9 skipped for now).',
+				techValues: {
+					'ts-1': '0.08',
+					'ts-2': '1.6',
+					'ts-3': '0.04',
+					'ts-4': '1.468',
+					'ts-5': '24',
+					'ts-6': 'Yes',
+					'ts-7': '190 kg lined epoxy food-grade drums',
+					'ts-8': 'Yes',
+					'ts-9': '48',
+					'ts-10': '232',
+					'ts-11': '1.2',
+					'ts-12': '',
+					'ts-13': '',
+					'ts-14': ''
+				},
 				extraTechLines: [{ id: 'et-1', itemId: 1, name: 'Color (Lovibond 5¼")', value: '2.6 R' }],
 				commercialValues: { 'ch-1': '30', 'ch-2': '45', 'ch-3': '85% remaining' },
 				extraCommLines: [],
@@ -657,18 +788,31 @@ export function buildSeedSubmissionsByEmail() {
 				materialTrends: {
 					1: { m1: 168.0, m2: 171.5, m3: 169.5 },
 					2: { m1: 158.0, m2: 160.5, m3: 159.0 },
-					3: { m1: 205.0, m2: 209.0, m3: 207.5 }
+					3: { m1: 205.0, m2: 209.0, m3: 207.5 },
+					4: { m1: 218.0, m2: 221.0, m3: 220.0 },
+					5: { m1: 256.0, m2: 260.0, m3: 262.0 },
+					6: { m1: 235.0, m2: 237.5, m3: 236.0 },
+					7: { m1: 206.0, m2: 208.5, m3: 210.0 }
 				},
 				ingredientTrends: [
 					{ id: 'ing-1', itemId: 1, name: 'Crude Palm Oil (CPO)', m1: 138.0, m2: 141.0, m3: 139.5 }
 				],
-				costSheetValues: { 'cs-1': 148.0, 'cs-2': 8.5, 'cs-3': 7.5, 'cs-4': 4.5, 'cs-5': 141.0, 'cs-6': 8.5, 'cs-7': 7.0, 'cs-8': 191.0, 'cs-9': 16.0 },
+				costSheetValues: {
+					'cs-1': 148.0, 'cs-2': 8.5, 'cs-3': 7.5, 'cs-4': 4.5,
+					'cs-5': 141.0, 'cs-6': 8.5, 'cs-7': 7.0,
+					'cs-8': 191.0, 'cs-9': 16.0,
+					'cs-10': 200.0, 'cs-11': 18.0,
+					'cs-12': 242.0, 'cs-13': 19.0,
+					'cs-14': 218.0, 'cs-15': 16.0,
+					'cs-16': 194.0, 'cs-17': 15.0,
+					'cs-18': 0, 'cs-19': 0, 'cs-20': 0
+				},
 				additionalInfo: {
 					preferredLanguage: 'English',
 					deliveryTerm: 'DDP Chattogram Plant (P200)',
 					leadTime: '7 Days',
 					transportOption: '190 kg Food-Grade Drums (Covered Van)',
-					noOfConsignments: '2',
+					noOfConsignments: '3',
 					pointOfDelivery: 'Chattogram Food Plant (P200) — Gate 2'
 				},
 				files: [
@@ -677,11 +821,18 @@ export function buildSeedSubmissionsByEmail() {
 				items: [
 					{ id: 1, code: '100403', name: 'Palm olein, RBD (Food Grade)', qty: 30000, unit: 'L', participating: true, unitPrice: 169.5, disc: 1, vat: 15, ait: 3, currency: 'BDT', lineTotal: 5940297 },
 					{ id: 2, code: '100419', name: 'Refined soybean oil (Bulk)', qty: 15000, unit: 'L', participating: true, unitPrice: 159.0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 2814300 },
-					{ id: 3, code: '100427', name: 'Palm kernel olein (RBD)', qty: 8000, unit: 'KG', participating: true, unitPrice: 212.5, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 2006000 }
+					{ id: 3, code: '100427', name: 'Palm kernel olein (RBD)', qty: 8000, unit: 'KG', participating: true, unitPrice: 212.5, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 2006000 },
+					{ id: 4, code: '100431', name: 'Sunflower oil, refined (Winterized)', qty: 12000, unit: 'L', participating: true, unitPrice: 221.0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 3129360 },
+					{ id: 5, code: '100438', name: 'RBD Coconut oil (Food Grade)', qty: 6500, unit: 'KG', participating: true, unitPrice: 263.0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 2017210 },
+					{ id: 6, code: '100442', name: 'Corn oil, refined (Bulk)', qty: 5000, unit: 'L', participating: true, unitPrice: 238.5, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 1407150 },
+					{ id: 7, code: '100449', name: 'Canola oil, low-erucic (Food Grade)', qty: 9000, unit: 'L', participating: true, unitPrice: 211.0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 2240820 },
+					{ id: 8, code: '100455', name: 'Bakery shortening (Hydrogenated)', qty: 7500, unit: 'KG', participating: true, unitPrice: 196.0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 1734600 },
+					{ id: 9, code: '100462', name: 'Cocoa butter substitute (CBS)', qty: 4000, unit: 'KG', participating: false, unitPrice: 0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 0 },
+					{ id: 10, code: '100470', name: 'Anhydrous milk fat (AMF)', qty: 3200, unit: 'KG', participating: true, unitPrice: 805.0, disc: 0, vat: 15, ait: 3, currency: 'BDT', lineTotal: 3039680 }
 				],
 				revisionHistory: [
-					{ rev: 1, at: '12 Dec 2026, 2:18 PM', grandTotal: 10912000, note: 'Initial 3-line submission' },
-					{ rev: 2, at: '14 Dec 2026, 4:05 PM', grandTotal: 10760597, note: 'Revised Line 1 & Line 2 unit rates' }
+					{ rev: 1, at: '12 Dec 2026, 2:18 PM', grandTotal: 24720000, note: 'Initial 10-line submission' },
+					{ rev: 2, at: '14 Dec 2026, 4:05 PM', grandTotal: 24329417, note: 'Revised Line 1–7 unit rates' }
 				]
 			},
 			{
